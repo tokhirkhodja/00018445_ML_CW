@@ -9,9 +9,8 @@ MODEL_BUILDING = [
     st.Page("views/evaluation.py", title="Evaluation", icon=":material/fact_check:"),
 ]
 HOTEL_TOOLS = [
-    st.Page("views/night_planner.py", title="Night planner", icon=":material/bedtime:"),
-    st.Page("views/outlook.py", title="Outlook", icon=":material/calendar_month:"),
-    st.Page("views/backtest.py", title="Back-test", icon=":material/history:"),
+    st.Page("views/booking_planner.py", title="Booking planner", icon=":material/calendar_month:"),
+    st.Page("views/model_results.py", title="Model results", icon=":material/history:"),
     st.Page("views/score_booking.py", title="Score a booking", icon=":material/calculate:"),
 ]
 

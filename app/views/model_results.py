@@ -5,7 +5,7 @@ import streamlit as st
 import hotel_lib as hl
 from common import colors, get_prices, get_scored, get_timing
 
-st.title("Back-test")
+st.title("Model results")
 st.caption("Every night from January to August 2017, replayed with and without the model's overbooking advice.")
 
 C = colors()

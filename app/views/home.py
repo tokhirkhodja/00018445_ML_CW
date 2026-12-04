@@ -42,11 +42,10 @@ with left.container(border=True):
     st.page_link("views/evaluation.py", label="Evaluation", icon=":material/fact_check:", width="stretch")
 with right.container(border=True):
     st.subheader("Hotel Tools Simulation")
-    st.caption("The model in use, replayed on 2017: planning a night, the coming weeks, what the advice would have "
-               "earned, and scoring a single booking.")
-    st.page_link("views/night_planner.py", label="Night planner", icon=":material/bedtime:", width="stretch")
-    st.page_link("views/outlook.py", label="Outlook", icon=":material/calendar_month:", width="stretch")
-    st.page_link("views/backtest.py", label="Back-test", icon=":material/history:", width="stretch")
+    st.caption("The model in use, replayed on 2017: planning the coming nights, what the advice would have earned, "
+               "and scoring a single booking.")
+    st.page_link("views/booking_planner.py", label="Booking planner", icon=":material/calendar_month:", width="stretch")
+    st.page_link("views/model_results.py", label="Model results", icon=":material/history:", width="stretch")
     st.page_link("views/score_booking.py", label="Score a booking", icon=":material/calculate:", width="stretch")
 
 st.caption("Data: António, N., de Almeida, A. and Nunes, L. (2019) 'Hotel booking demand datasets', "
