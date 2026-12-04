@@ -3,4 +3,9 @@ headless = true
 
 [theme]
 base = "dark"
+
+[theme.dark]
 primaryColor = "#3987e5"
+
+[theme.light]
+primaryColor = "#2a78d6"

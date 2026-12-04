@@ -205,3 +205,76 @@ def overbooking_advice(proba: np.ndarray, capacity: int, price: float, extras: f
             break
     return {"bookings": n, "expected_cancellations": mean, "sd": sd, "expected_arrivals": n - mean,
             "free_rooms": free, "break_even": ratio, "accept_extra": extra}
+
+
+def cancel_timing(data: pd.DataFrame) -> np.ndarray:
+    """Days between cancellation and arrival for every cancelled booking in the training years (no-shows = 0), sorted."""
+    c = data[data["IsTrain"] & (data["IsCanceled"] == 1)]
+    days = np.where(c["ReservationStatus"] == "No-Show", 0, (c["ArrivalDate"] - c["StatusDate"]).dt.days)
+    return np.sort(np.clip(days, 0, None))
+
+
+def remaining_prob(books: pd.DataFrame, today: pd.Timestamp, timing: np.ndarray) -> np.ndarray:
+    """Probability that a booking still on the books on `today` cancels from now on.
+
+    The model gives P(cancel at any time). A booking that has not cancelled by `today` has survived the share of
+    cancellations that happen earlier, so P(cancel later | not cancelled yet) = p*s / (1 - p*(1 - s)), where s is the
+    share of training-year cancellations made less than `days_left` days before arrival. Guests already checked in
+    cannot cancel any more.
+    """
+    p = books["CancelProb"].values
+    days_left = (books["ArrivalDate"] - today).dt.days.values
+    s = np.searchsorted(timing, days_left, side="left") / len(timing)
+    out = p * s / (1 - p * (1 - s))
+    return np.where(days_left <= 0, 0.0, out)
+
+
+def night_prices(data: pd.DataFrame) -> pd.Series:
+    """Typical price per (hotel, night): the day price of bookings arriving that night."""
+    return data.groupby(["Hotel", "ArrivalDate"])["DayPrice"].first()
+
+
+def plan_night(data: pd.DataFrame, prices: pd.Series, timing: np.ndarray, hotel: str, night: pd.Timestamp,
+               today: pd.Timestamp, capacity: int, extras: float) -> dict:
+    """Decision for one night as of `today`, plus what actually happened to the bookings on the books."""
+    books = on_the_books(data, hotel, night, today)
+    price = float(prices.get((hotel, night), data.loc[data["Hotel"] == hotel, "DayPrice"].median()))
+    advice = overbooking_advice(remaining_prob(books, today, timing), capacity, price, extras, max_extra=400)
+    advice.update({"night": night, "price": price, "actual_cancellations": int(books["IsCanceled"].sum()),
+                   "actual_arrivals": int((books["IsCanceled"] == 0).sum())})
+    return advice
+
+
+def outlook(data: pd.DataFrame, prices: pd.Series, timing: np.ndarray, hotel: str, today: pd.Timestamp, days: int,
+            capacity: int, extras: float, last_night: pd.Timestamp) -> pd.DataFrame:
+    nights = [n for n in pd.date_range(today + pd.Timedelta(days=1), periods=days) if n <= last_night]
+    return pd.DataFrame([plan_night(data, prices, timing, hotel, n, today, capacity, extras) for n in nights])
+
+
+def backtest(data: pd.DataFrame, prices: pd.Series, timing: np.ndarray, hotel: str, days_ahead: int, capacity: int,
+             extras: float, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
+    """Replay every night: decide `days_ahead` days before, compare two policies.
+
+    no overbooking: fill free rooms only; model: accept the recommended number of extra bookings.
+    Assumption: extra bookings are available to sell and show up at the same rate as the bookings already on the books
+    (1 - mean remaining cancellation probability).
+    """
+    rows = []
+    for night in pd.date_range(start, end):
+        today = night - pd.Timedelta(days=days_ahead)
+        books = on_the_books(data, hotel, night, today)
+        p = remaining_prob(books, today, timing)
+        price = float(prices.get((hotel, night), data.loc[data["Hotel"] == hotel, "DayPrice"].median()))
+        advice = overbooking_advice(p, capacity, price, extras, max_extra=400)
+        show_rate = 1 - p.mean() if len(p) else 0.6
+        arrived = int((books["IsCanceled"] == 0).sum())
+        row = {"night": night, "on_books": len(books), "price": price, "arrived": arrived}
+        for policy, extra in [("none", max(0, capacity - len(books))), ("model", advice["accept_extra"])]:
+            guests = arrived + extra * show_rate
+            relocated = max(0.0, guests - capacity)
+            row[f"{policy}_extra"] = extra
+            row[f"{policy}_relocated"] = relocated
+            row[f"{policy}_empty"] = max(0.0, capacity - guests)
+            row[f"{policy}_net"] = price * min(guests, capacity) - relocated * (price + extras)
+        rows.append(row)
+    return pd.DataFrame(rows)

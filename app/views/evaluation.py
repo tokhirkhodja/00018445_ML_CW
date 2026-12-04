@@ -5,10 +5,12 @@ import streamlit as st
 from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score, roc_auc_score, roc_curve
 
 import hotel_lib as hl
-from common import BLUE, NEUTRAL, ORANGE, get_scored
+from common import colors, get_scored
 
 st.title("Evaluation of the final model (XGBoost) on 2017")
 
+C = colors()
+BLUE, ORANGE, NEUTRAL = C["blue"], C["orange"], C["neutral"]
 scored = get_scored()
 test = scored[~scored["IsTrain"]]
 y, p = test[hl.TARGET].values, test["CancelProb"].values

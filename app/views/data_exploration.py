@@ -2,7 +2,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import BLUE, HOTEL_DOMAIN, HOTEL_RANGE, get_data
+from common import HOTELS, colors, get_data
 
 st.title("Data exploration")
 
@@ -22,7 +22,9 @@ c1.metric("Bookings", f"{len(df):,}")
 c2.metric("Cancellation rate", f"{df['IsCanceled'].mean():.1%}")
 c3.metric("Median price per night (ADR)", f"€{df['ADR'].median():.0f}")
 
-HOTEL_COLORS = alt.Scale(domain=HOTEL_DOMAIN, range=HOTEL_RANGE)
+C = colors()
+BLUE = C["blue"]
+HOTEL_COLORS = alt.Scale(domain=HOTELS, range=[C["blue"], C["orange"]])
 
 st.subheader("Over time: arrivals Jul 2015 – Aug 2017")
 monthly = (df.groupby(["Hotel", df["ArrivalDate"].dt.to_period("M").dt.to_timestamp()])["IsCanceled"]
