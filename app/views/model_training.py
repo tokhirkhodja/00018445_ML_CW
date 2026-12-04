@@ -6,9 +6,8 @@ import streamlit as st
 from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score
 
 import hotel_lib as hl
-from common import footer, get_data
+from common import get_data
 
-st.set_page_config(page_title="Model training", page_icon="🏨", layout="wide")
 st.title("Model training")
 st.markdown("Train one of the four models on **2015–16** with your own settings and see how it does on **2017**.")
 
@@ -30,7 +29,7 @@ else:
     params["n_estimators"] = st.select_slider("Number of trees", [100, 200, 400, 800], value=400)
     params["max_depth"] = st.slider("Tree depth", 2, 8, 3)
     params["learning_rate"] = st.select_slider("Learning rate", [0.01, 0.05, 0.1, 0.3], value=0.05)
-cutoff = st.slider("Cut-off (flag as 'will cancel' above)", 0.05, 0.95, hl.FINAL_CUTOFF, 0.01)
+cutoff = st.slider("Cut-off", 0.05, 0.95, hl.FINAL_CUTOFF, 0.01, help=hl.CUTOFF_HELP)
 
 if st.button("Train and evaluate", type="primary"):
     start = time.time()
@@ -49,8 +48,6 @@ if st.button("Train and evaluate", type="primary"):
     c4.metric("F1", f"{f1_score(test[hl.TARGET], flagged):.3f}")
     c5.metric("Cost Jan–Aug 2017", f"€{hl.total_cost(test[hl.TARGET], flagged, fn, fp) / 1e6:.2f}M",
               help=f"No model: €{hl.total_cost(test[hl.TARGET], np.zeros(len(test), bool), fn, fp) / 1e6:.2f}M")
-    st.caption("A large gap between the seen (2015–16) and unseen (2017) ROC-AUC means the model memorised the "
-               "training years (overfitting). Try a deep tree with small leaves to see it.")
 
 st.subheader("Results from the notebook (tuned on Jul–Dec 2016, tested on 2017)")
 st.dataframe(pd.DataFrame({
@@ -58,4 +55,3 @@ st.dataframe(pd.DataFrame({
     "ROC-AUC": [0.823, 0.823, 0.836, 0.839], "precision": [0.61, 0.52, 0.53, 0.57],
     "recall": [0.78, 0.88, 0.92, 0.86], "F1": [0.687, 0.652, 0.670, 0.689], "cost €M": [2.61, 3.08, 2.60, 2.51],
 }), hide_index=True, width="stretch")
-footer()

@@ -2,9 +2,8 @@ import pandas as pd
 import streamlit as st
 
 import hotel_lib as hl
-from common import footer, get_data
+from common import get_data
 
-st.set_page_config(page_title="Preprocessing", page_icon="🏨", layout="wide")
 st.title("Preprocessing choices")
 
 raw, data = get_data()
@@ -24,7 +23,6 @@ st.markdown(
 )
 
 st.subheader("2. Leakage removed")
-st.markdown("Columns that are only known after the outcome, or finalised at check-in, are not model inputs:")
 st.table(pd.DataFrame({"column": list(hl.LEAKAGE_COLUMNS), "reason": list(hl.LEAKAGE_COLUMNS.values())}))
 st.markdown("Also removed: ArrivalDateYear (test year never seen in training), day of month (no signal).")
 
@@ -48,9 +46,8 @@ st.dataframe(split.groupby("period", sort=False)["IsCanceled"].agg(bookings="cou
              .style.format({"bookings": "{:,}", "cancelled": "{:.1%}"}), width="stretch")
 st.markdown(
     """
-The model learns from the past and is judged on a future it has never seen. Random cross-validation was rejected: a
-third of the rows are identical rooms of group blocks, so random folds leak blocks between training and validation and
-scored 0.88–0.94 ROC-AUC while the real future scored 0.79–0.84.
+Random cross-validation was rejected: a third of the rows are identical rooms of group blocks, so random folds leak
+blocks between training and validation and scored 0.88–0.94 ROC-AUC while the real future scored 0.79–0.84.
 """
 )
 
@@ -63,4 +60,3 @@ st.markdown(
 - **{len(hl.BINARY)} binary** → passed through
 """
 )
-footer()

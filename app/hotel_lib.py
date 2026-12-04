@@ -23,6 +23,12 @@ RAW_DIR = ROOT / "data" / "raw" / "mmc2"
 FINAL_PARAMS = {"n_estimators": 400, "max_depth": 3, "learning_rate": 0.05}
 FINAL_CUTOFF = 0.20
 DEFAULT_EXTRAS = 50
+EXTRAS_HELP = ("Cost of relocating a guest who arrives when the hotel is overbooked = the night's typical price "
+               "(the hotel pays their first night at a comparable hotel) + these extras: taxi to the other hotel, "
+               "voucher or compensation. Base case €50 (Lisbon taxi ≈ €10–30 plus a small voucher).")
+CUTOFF_HELP = ("Bookings whose cancellation probability is at or above this value are flagged as 'will cancel' "
+               "(room can be resold, guest reconfirmed or asked for a deposit). 0.20 was the cheapest cut-off on "
+               "Jul–Dec 2016 with €50 extras: a missed cancellation costs about twice a false alarm, so flagging early pays.")
 # Estimated room capacity: 99th percentile of rooms occupied per night by guests who stayed (2015-2017)
 CAPACITY = {"City": 225, "Resort": 185}
 MIN_BOOKINGS = 30

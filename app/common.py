@@ -1,7 +1,11 @@
-"""Cached data and model loaders shared by all pages."""
+"""Cached data and model loaders, and chart colours, shared by all pages."""
 import streamlit as st
 
 import hotel_lib as hl
+
+BLUE, ORANGE, AQUA, YELLOW = "#3987e5", "#d95926", "#199e70", "#c98500"
+NEUTRAL = "#c3c2b7"
+HOTEL_DOMAIN, HOTEL_RANGE = ["City", "Resort"], [BLUE, ORANGE]
 
 
 @st.cache_data(show_spinner="Loading and preparing the booking data…")
@@ -23,7 +27,3 @@ def get_scored():
     scored = data.copy()
     scored["CancelProb"] = model.predict_proba(scored[hl.FEATURES])[:, 1]
     return scored
-
-
-def footer():
-    st.caption("ML CW1 · student 00018445 · Data: António, de Almeida & Nunes (2019), *Data in Brief* 22, 41–49, CC BY 4.0")

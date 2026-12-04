@@ -4,9 +4,8 @@ import pandas as pd
 import streamlit as st
 
 import hotel_lib as hl
-from common import footer, get_scored
+from common import get_scored
 
-st.set_page_config(page_title="Overbooking dashboard", page_icon="🏨", layout="wide")
 st.title("Overbooking dashboard")
 st.markdown("Replays 2017 as if it were live: pick a hotel, the night you are selling, and the date you are deciding on.")
 
@@ -88,4 +87,3 @@ cols = ["risk", "action", "ArrivalDate", "TotalNights", "TotalGuests", "MarketSe
         "BlockSize", "LeadTime", "ADR"]
 st.dataframe(view.sort_values("risk", ascending=False)[cols].style.format({"risk": "{:.0%}", "ADR": "€{:.0f}"})
              .format({"ArrivalDate": lambda d: f"{d:%d %b}"}), hide_index=True, width="stretch")
-footer()
