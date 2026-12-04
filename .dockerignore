@@ -1,0 +1,9 @@
+.git
+.venv
+**/__pycache__
+**/.ipynb_checkpoints
+data/processed
+data/raw/*.zip
+data/raw/mmc2/__MACOSX
+models
+notebooks
